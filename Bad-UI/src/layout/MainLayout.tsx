@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { Button, Divider } from '@fluentui/react-components';
+import { Divider, Tab, TabList, Text } from '@fluentui/react-components';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { CustomerProvider } from '../hooks/CustomerContext';
 import styles from './MainLayout.module.css';
 
@@ -8,46 +8,54 @@ interface MainLayoutProps {
 }
 
 export function MainLayout({ children }: MainLayoutProps) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  
+  const getActiveTab = () => {
+    switch (location.pathname) {
+      case '/':
+        return 'customers';
+      case '/add':
+        return 'add';
+      default:
+        return 'customers';
+    }
+  };
+
+  const handleTabSelect = (_event: any, data: any) => {
+    if (data.value === 'customers') {
+      navigate('/');
+    } else if (data.value === 'add') {
+      navigate('/add');
+    }
+  };
+
   return (
     <CustomerProvider>
       <div className={styles.wrapper}>
         <header className={styles.header}>
-          <span className={styles.tinyTitle}>app</span>
-          <nav className={styles.nav}>
-            <Link to="/add">
-              <Button appearance="primary" size="large" className={styles.navBtnGreen}>
-                Add New
-              </Button>
-            </Link>
-            <Link to="/">
-              <Button appearance="secondary" size="small" className={styles.navBtn}>
-                KUNDEN LISTE
-              </Button>
-            </Link>
-            <span className={styles.navSpacer} />
-            <Link to="/">
-              <Button appearance="outline" size="medium" className={styles.navBtnRed}>
-                Home
-              </Button>
-            </Link>
-          </nav>
+          <div className={styles.brand}>
+            <Text as="span" size={600} weight="semibold" block>
+              Kundenverwaltung
+            </Text>
+            <Text as="span" size={300} className={styles.brandSubtitle} block>
+              Kundendaten zentral verwalten
+            </Text>
+          </div>
         </header>
+ 
+        <nav className={styles.nav} aria-label="Hauptnavigation">
+          <TabList selectedValue={getActiveTab()} onTabSelect={handleTabSelect}>
+            <Tab value="customers">Kundenliste</Tab>
+            <Tab value="add">＋ Kunde hinzufügen</Tab>
+          </TabList>
+        </nav>
 
-        <p className={styles.welcomeText}>
-          Willkommen! This application is used for managing customer records in our organisation.
-          You can view all customers, add new entries, modify existing data, or remove records
-          from the database. Please note that all changes are permanent and cannot be undone
-          without administrator privileges. For support contact the IT department during office
-          hours Monday through Friday 08:00–17:00 except public holidays.
-        </p>
-
-        <Divider className={styles.divider} />
-
+       
         <main className={styles.main}>{children}</main>
 
         <footer className={styles.footer}>
-          <small>© 2026</small>
-          <span className={styles.footerBold}>CUSTOMER mgmt</span>
+          <Text size={200}>© 2026 Kundenverwaltung</Text>
         </footer>
       </div>
     </CustomerProvider>

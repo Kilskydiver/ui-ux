@@ -1,11 +1,23 @@
-/* Intentionally inconsistent global styles for teaching purposes */
 * {
   box-sizing: border-box;
 }
 
+html {
+  background: #f7f7f7;
+}
+
 body {
+  min-width: 320px;
+  min-height: 100vh;
   margin: 0;
+  color: #242424;
+  background: #f7f7f7;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #f5f5f5;
-  min-width: 900px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }

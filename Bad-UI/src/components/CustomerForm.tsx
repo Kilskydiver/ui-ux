@@ -2,14 +2,19 @@ import { useState } from 'react';
 import {
   Button,
   Dropdown,
+  Field,
   Input,
   Option,
   Radio,
   RadioGroup,
+  Text,
 } from '@fluentui/react-components';
 import type { CustomerFormData, CustomerStatus } from '../models/Customer';
-import { hasValidationErrors, validateCustomer, type ValidationErrors } from '../utils/validation';
-import { StatusDisplay } from './StatusDisplay';
+import {
+  hasValidationErrors,
+  validateCustomer,
+  type ValidationErrors,
+} from '../utils/validation';
 import styles from './CustomerForm.module.css';
 
 interface CustomerFormProps {
@@ -20,20 +25,46 @@ interface CustomerFormProps {
 }
 
 const countryOptions = [
-  'Germany', 'Switzerland', 'France', 'Italy', 'Poland', 'United Kingdom',
-  'Netherlands', 'Czech Republic', 'Spain', 'Austria', 'Sweden', 'Norway',
-  'Portugal', 'Denmark', 'Belgium', 'Ireland', 'Greece', 'Hungary',
-  'Slovakia', 'Cyprus',
+  { value: 'Germany', label: 'Deutschland' },
+  { value: 'Switzerland', label: 'Schweiz' },
+  { value: 'France', label: 'Frankreich' },
+  { value: 'Italy', label: 'Italien' },
+  { value: 'Poland', label: 'Polen' },
+  { value: 'United Kingdom', label: 'Vereinigtes Königreich' },
+  { value: 'Netherlands', label: 'Niederlande' },
+  { value: 'Czech Republic', label: 'Tschechien' },
+  { value: 'Spain', label: 'Spanien' },
+  { value: 'Austria', label: 'Österreich' },
+  { value: 'Sweden', label: 'Schweden' },
+  { value: 'Norway', label: 'Norwegen' },
+  { value: 'Portugal', label: 'Portugal' },
+  { value: 'Denmark', label: 'Dänemark' },
+  { value: 'Belgium', label: 'Belgien' },
+  { value: 'Ireland', label: 'Irland' },
+  { value: 'Greece', label: 'Griechenland' },
+  { value: 'Hungary', label: 'Ungarn' },
+  { value: 'Slovakia', label: 'Slowakei' },
+  { value: 'Cyprus', label: 'Zypern' },
 ];
 
 export function CustomerForm({ initialData, submitLabel, onSubmit, onCancel }: CustomerFormProps) {
-  const [formData, setFormData] = useState<CustomerFormData>(initialData);
+  const [formData, setFormData] = useState(initialData);
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const updateField = <K extends keyof CustomerFormData>(field: K, value: CustomerFormData[K]) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+  const updateField = <K extends keyof CustomerFormData>(
+    field: K,
+    value: CustomerFormData[K],
+  ) => {
+    setFormData((previous) => ({ ...previous, [field]: value }));
+  };
+
+  const fieldValidation = (field: keyof CustomerFormData) => {
+    const message = submitted ? errors[field] : undefined;
+    return message
+      ? { validationState: 'error' as const, validationMessage: message }
+      : {};
   };
 
   const handleSubmit = async () => {
@@ -53,141 +84,124 @@ export function CustomerForm({ initialData, submitLabel, onSubmit, onCancel }: C
     }
   };
 
+  const selectedCountry = countryOptions.find((country) => country.value === formData.country);
+
   return (
-    <div className={styles.form}>
-      <div className={styles.rowWide}>
-        <Input
-          value={formData.company}
-          onChange={(_e, data) => updateField('company', data.value)}
-          placeholder="Firma eingeben..."
-          className={styles.inputWide}
-        />
-        <span className={styles.labelBelow}>COMPANY NAME</span>
-        {submitted && errors.company && <span className={styles.error}>{errors.company}</span>}
-      </div>
-
-      <div className={styles.rowSplit}>
-        <div className={styles.fieldGroup}>
-          <span className={styles.labelAbove}>customer number</span>
+    <form
+      className={styles.form}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void handleSubmit();
+      }}
+    >
+      <div className={styles.grid}>
+        <Field className={styles.fullWidth} label="Firma" required {...fieldValidation('company')}>
           <Input
-            value={formData.customerNumber}
-            onChange={(_e, data) => updateField('customerNumber', data.value)}
-            className={styles.inputNarrow}
+            value={formData.company}
+            onChange={(_, data) => updateField('company', data.value)}
+            autoComplete="organization"
           />
-          {submitted && errors.customerNumber && <span className={styles.errorSmall}>{errors.customerNumber}</span>}
-        </div>
+        </Field>
 
-        <div className={styles.fieldGroupRight}>
+        <Field
+          label="Kundennummer"
+          hint="Die Kundennummer wird automatisch vergeben."
+          required
+          {...fieldValidation('customerNumber')}
+        >
+          <Input value={formData.customerNumber} readOnly aria-readonly="true" />
+        </Field>
+
+        <Field label="Telefon" required {...fieldValidation('phone')}>
           <Input
+            type="tel"
             value={formData.phone}
-            onChange={(_e, data) => updateField('phone', data.value)}
-            placeholder="+49 ..."
-            className={styles.inputMedium}
+            onChange={(_, data) => updateField('phone', data.value)}
+            placeholder="z. B. +41 79 123 45 67"
+            autoComplete="tel"
           />
-          <span className={styles.labelBelow}>Telefon</span>
-          {submitted && errors.phone && <span className={styles.error}>{errors.phone}</span>}
-        </div>
-      </div>
+        </Field>
 
-      <div className={styles.rowTriple}>
-        <div>
-          <Input
-            value={formData.lastName}
-            onChange={(_e, data) => updateField('lastName', data.value)}
-            placeholder="Nachname"
-            className={styles.inputSmall}
-          />
-          {submitted && errors.lastName && <span className={styles.error}>{errors.lastName}</span>}
-        </div>
-
-        <div className={styles.fieldMiddle}>
-          <span className={styles.labelInline}>Vorname / First Name</span>
+        <Field label="Vorname" required {...fieldValidation('firstName')}>
           <Input
             value={formData.firstName}
-            onChange={(_e, data) => updateField('firstName', data.value)}
-            className={styles.inputLarge}
+            onChange={(_, data) => updateField('firstName', data.value)}
+            autoComplete="given-name"
           />
-          {submitted && errors.firstName && <span className={styles.error}>{errors.firstName}</span>}
-        </div>
+        </Field>
 
-        <div className={styles.fieldEmail}>
+        <Field label="Nachname" required {...fieldValidation('lastName')}>
           <Input
-            value={formData.email}
-            onChange={(_e, data) => updateField('email', data.value)}
-            placeholder="email@example.com"
-            className={styles.inputEmail}
+            value={formData.lastName}
+            onChange={(_, data) => updateField('lastName', data.value)}
+            autoComplete="family-name"
           />
-          {submitted && errors.email && <span className={styles.errorRed}>{errors.email}</span>}
-        </div>
-      </div>
+        </Field>
 
-      <div className={styles.rowLocation}>
-        <div className={styles.cityBlock}>
-          <span className={styles.labelTiny}>city</span>
+        <Field className={styles.fullWidth} label="E-Mail-Adresse" required {...fieldValidation('email')}>
+          <Input
+            type="email"
+            value={formData.email}
+            onChange={(_, data) => updateField('email', data.value)}
+            placeholder="name@beispiel.ch"
+            autoComplete="email"
+          />
+        </Field>
+
+        <Field label="Stadt" required {...fieldValidation('city')}>
           <Input
             value={formData.city}
-            onChange={(_e, data) => updateField('city', data.value)}
-            className={styles.inputCity}
+            onChange={(_, data) => updateField('city', data.value)}
+            autoComplete="address-level2"
           />
-          {submitted && errors.city && <span className={styles.error}>{errors.city}</span>}
-        </div>
+        </Field>
 
-        <div className={styles.countryBlock}>
+        <Field label="Land" required {...fieldValidation('country')}>
           <Dropdown
-            value={formData.country}
+            value={selectedCountry?.label ?? ''}
             selectedOptions={formData.country ? [formData.country] : []}
-            onOptionSelect={(_e, data) => updateField('country', data.optionValue ?? '')}
-            className={styles.dropdown}
+            placeholder="Land auswählen"
+            onOptionSelect={(_, data) => updateField('country', data.optionValue ?? '')}
           >
             {countryOptions.map((country) => (
-              <Option key={country} value={country}>
-                {country}
+              <Option key={country.value} value={country.value}>
+                {country.label}
               </Option>
             ))}
           </Dropdown>
-          <span className={styles.labelBelow}>Land</span>
-          {submitted && errors.country && <span className={styles.error}>{errors.country}</span>}
-        </div>
+        </Field>
       </div>
 
-      <div className={styles.statusSection}>
-        <p className={styles.statusHelp}>
-          Please select whether this customer account should be considered active or inactive
-          in the system. Active customers can receive invoices. Inactive customers are archived.
-        </p>
+      <fieldset className={styles.statusSection}>
+        <legend>Kundenstatus</legend>
+        <Text as="p" size={300} className={styles.statusHelp}>
+          Aktive Kunden können Rechnungen erhalten. Inaktive Kunden bleiben archiviert.
+        </Text>
         <RadioGroup
           value={formData.status}
-          onChange={(_e, data) => updateField('status', data.value as CustomerStatus)}
           layout="horizontal"
+          onChange={(_, data) => updateField('status', data.value as CustomerStatus)}
         >
-          <Radio value="Active" label="Active" />
-          <Radio value="Inactive" label="Inactive" />
+          <Radio value="Active" label="Aktiv" />
+          <Radio value="Inactive" label="Inaktiv" />
         </RadioGroup>
-        <StatusDisplay status={formData.status} variant="form" />
-        <StatusDisplay status={formData.status} variant="inline" />
-      </div>
+      </fieldset>
 
       {submitted && hasValidationErrors(errors) && (
-        <p className={styles.globalError}>Some fields contain errors. Please check your input.</p>
+        <Text role="alert" className={styles.globalError}>
+          Bitte prüfen Sie die markierten Felder.
+        </Text>
       )}
 
       <div className={styles.actions}>
-        <Button
-          appearance="primary"
-          size="large"
-          onClick={handleSubmit}
-          disabled={isSaving}
-          className={styles.btnSubmit}
-        >
-          {submitLabel}
+        <Button type="submit" appearance="primary" disabled={isSaving}>
+          {isSaving ? 'Wird gespeichert …' : submitLabel}
         </Button>
-        <Button appearance="secondary" size="small" onClick={onCancel} className={styles.btnCancel}>
-          Cancel
-        </Button>
-        <Button appearance="outline" size="medium" onClick={handleSubmit} disabled={isSaving} className={styles.btnStore}>
-          Store
+        <Button type="button" appearance="secondary" onClick={onCancel} disabled={isSaving}>
+          Abbrechen
         </Button>
       </div>
-    </div>
+    </form>
   );
 }

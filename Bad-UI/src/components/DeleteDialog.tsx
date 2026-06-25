@@ -6,6 +6,8 @@ import {
   DialogContent,
   DialogSurface,
   DialogTitle,
+  Text,
+  tokens,
 } from '@fluentui/react-components';
 import type { Customer } from '../models/Customer';
 import styles from './DeleteDialog.module.css';
@@ -18,30 +20,47 @@ interface DeleteDialogProps {
 }
 
 export function DeleteDialog({ customer, open, onConfirm, onCancel }: DeleteDialogProps) {
-  if (!customer) return null;
+  if (!customer) {
+    return null;
+  }
+
+  const customerName = `${customer.firstName} ${customer.lastName}`.trim() || customer.company;
 
   return (
-    <Dialog open={open}>
+    <Dialog
+      open={open}
+      modalType="alert"
+      onOpenChange={(_, data) => {
+        if (!data.open) {
+          onCancel();
+        }
+      }}
+    >
       <DialogSurface className={styles.surface}>
         <DialogBody>
-          <DialogTitle className={styles.title}>???</DialogTitle>
-          <DialogContent>
-            <p className={styles.text}>
-              Do you really want to do this? The record for{' '}
-              <strong>{customer.lastName}</strong> might be removed. Or maybe not.
-              Click a button below to continue. This action affects customer number{' '}
-              {customer.customerNumber} located in {customer.city}.
-            </p>
+          <DialogTitle>Kunde löschen?</DialogTitle>
+          <DialogContent className={styles.content}>
+            <Text as="p">
+              Möchten Sie <strong>{customerName}</strong> mit der Kundennummer{' '}
+              <strong>{customer.customerNumber}</strong> wirklich löschen?
+            </Text>
+            <Text as="p" weight="semibold">
+              Diese Aktion kann nicht rückgängig gemacht werden.
+            </Text>
           </DialogContent>
-          <DialogActions className={styles.actions}>
-            <Button appearance="primary" onClick={onConfirm} className={styles.btnOk}>
-              OK
+          <DialogActions>
+            <Button appearance="secondary" onClick={onCancel}>
+              Abbrechen
             </Button>
-            <Button appearance="secondary" onClick={onCancel} className={styles.btnCancel}>
-              Cancel
-            </Button>
-            <Button appearance="outline" onClick={onConfirm} className={styles.btnDelete}>
-              Delete
+            <Button
+              appearance="primary"
+              onClick={onConfirm}
+              style={{
+                backgroundColor: tokens.colorPaletteRedBackground3,
+                color: tokens.colorNeutralForegroundOnBrand,
+              }}
+            >
+              Löschen
             </Button>
           </DialogActions>
         </DialogBody>

@@ -1,126 +1,80 @@
 .tableWrapper {
+  width: 100%;
   overflow-x: auto;
-  margin-top: 3px;
-  margin-left: -15px;
+  border: 1px solid #d0d0d0;
+  border-radius: 8px;
+  background: #ffffff;
 }
 
 .table {
-  width: 110%;
-  border-collapse: collapse;
-  font-size: 12px;
+  width: 100%;
+  min-width: 1120px;
+  table-layout: fixed;
 }
 
-.table th {
-  background: #ecf0f1;
-  padding: 14px 3px 2px 18px;
-  text-align: left;
-  font-weight: normal;
-  font-size: 10px;
-  text-transform: uppercase;
-  border-bottom: 2px solid #bdc3c7;
+.tableHeaderCell {
+  font-weight: 700 !important;
+  color: #1a1a1a !important;
 }
 
-.table td {
-  padding: 6px 11px 6px 2px;
-  border-bottom: 1px solid #eee;
-  vertical-align: top;
+.row:hover {
+  background: #f0f0f0;
 }
 
-.colPhone {
-  width: 180px;
-}
-
-.colCountry {
-  width: 40px;
-  text-align: center;
-}
-
-.colFirst {
-  width: 90px;
-}
-
-.colStatus {
-  width: 55px;
-}
-
-.colCompany {
-  width: 200px;
-}
-
-.colLast {
-  width: 70px;
-}
-
-.colEmail {
-  width: 250px;
-}
-
-.colNumber {
-  width: 30px;
-  font-size: 8px;
-}
-
-.colCity {
-  width: 60px;
-}
-
-.colActions {
-  width: 140px;
-}
-
-.cellLeft {
-  text-align: left;
-  padding-left: 20px !important;
-}
-
-.cellCenter {
-  text-align: center;
-}
-
-.cellRight {
-  text-align: right;
-  font-weight: bold;
-}
-
-.cellCompany {
-  font-size: 11px;
-  color: #7f8c8d;
-}
-
-.cellEmail {
-  font-size: 9px;
-  word-break: break-all;
-}
-
-.cellNumber {
-  font-size: 14px;
-  color: #2980b9;
-}
-
-.cellActions {
+.customerNumber {
+  color: #0f6cbd;
+  font-weight: 600;
   white-space: nowrap;
+  width: 100px !important;
 }
 
-.editBtn {
-  font-size: 10px !important;
-  min-width: auto !important;
-  margin-right: 2px;
+.company {
+  font-weight: 600;
+  width: 250px !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.deleteBtn {
-  background-color: #e74c3c !important;
-  font-size: 9px !important;
-  min-width: 40px !important;
-  padding: 2px !important;
+.firstName {
+  width: 100px !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-@media (max-width: 1000px) {
-  .table {
-    font-size: 10px;
-  }
+.lastName {
+  width: 100px !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-  .table th,
-  .table td {
-    padding: 3px;
-  }
+.status {
+  width: 80px !important;
+  text-align: center;
+  overflow: hidden;
+}
+
+.email {
+  width: 280px !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actionsHeader,
+.actionsCell {
+  width: 84px;
+  text-align: center;
+}
+
+.deleteMenuItem {
+  color: #d13438 !important;
+}
+
+.deleteMenuItem :global(svg) {
+  color: #d13438 !important;
+}
+
+.emptyCell {
+  padding: 40px !important;
+  text-align: center;
+  color: #333333;
 }

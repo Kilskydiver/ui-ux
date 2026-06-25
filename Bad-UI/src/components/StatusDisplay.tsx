@@ -1,3 +1,4 @@
+import { Badge } from '@fluentui/react-components';
 import type { CustomerStatus } from '../models/Customer';
 import styles from './StatusDisplay.module.css';
 
@@ -6,31 +7,18 @@ interface StatusDisplayProps {
   variant?: 'list' | 'form' | 'inline';
 }
 
-/**
- * Displays customer status with intentionally inconsistent coloring.
- */
 export function StatusDisplay({ status, variant = 'list' }: StatusDisplayProps) {
   const isActive = status === 'Active';
 
-  if (variant === 'form') {
-    return (
-      <span className={isActive ? styles.formSuccess : styles.formWarning}>
-        {status}
-      </span>
-    );
-  }
-
-  if (variant === 'inline') {
-    return (
-      <span className={isActive ? styles.inlineGreen : styles.inlineRed}>
-        {isActive ? 'OK' : 'ERROR'}
-      </span>
-    );
-  }
-
   return (
-    <span className={isActive ? styles.textActive : styles.textInactive}>
-      {status}
-    </span>
+    <Badge
+      className={styles.badge}
+      appearance="tint"
+      color={isActive ? 'success' : 'informative'}
+      size={variant === 'form' || variant === 'list' ? 'medium' : 'small'}
+      aria-label={`Kundenstatus: ${isActive ? 'Aktiv' : 'Inaktiv'}`}
+    >
+      {isActive ? 'Aktiv' : 'Inaktiv'}
+    </Badge>
   );
 }

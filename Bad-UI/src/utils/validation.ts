@@ -4,46 +4,23 @@ export type ValidationErrors = Partial<Record<keyof CustomerFormData, string>>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * Validates customer form data.
- * Returns generic error messages on purpose for teaching exercises.
- */
 export function validateCustomer(data: CustomerFormData): ValidationErrors {
   const errors: ValidationErrors = {};
 
-  if (!data.customerNumber.trim()) {
-    errors.customerNumber = 'Invalid input';
-  }
-
-  if (!data.firstName.trim()) {
-    errors.firstName = 'Invalid input';
-  }
-
-  if (!data.lastName.trim()) {
-    errors.lastName = 'Invalid input';
-  }
-
-  if (!data.company.trim()) {
-    errors.company = 'Invalid input';
-  }
+  if (!data.customerNumber.trim()) errors.customerNumber = 'Die Kundennummer fehlt.';
+  if (!data.firstName.trim()) errors.firstName = 'Bitte geben Sie den Vornamen ein.';
+  if (!data.lastName.trim()) errors.lastName = 'Bitte geben Sie den Nachnamen ein.';
+  if (!data.company.trim()) errors.company = 'Bitte geben Sie die Firma ein.';
 
   if (!data.email.trim()) {
-    errors.email = 'Invalid input';
+    errors.email = 'Bitte geben Sie eine E-Mail-Adresse ein.';
   } else if (!EMAIL_PATTERN.test(data.email)) {
-    errors.email = 'Invalid input';
+    errors.email = 'Bitte geben Sie eine gültige E-Mail-Adresse ein.';
   }
 
-  if (!data.phone.trim()) {
-    errors.phone = 'Invalid input';
-  }
-
-  if (!data.city.trim()) {
-    errors.city = 'Invalid input';
-  }
-
-  if (!data.country.trim()) {
-    errors.country = 'Invalid input';
-  }
+  if (!data.phone.trim()) errors.phone = 'Bitte geben Sie eine Telefonnummer ein.';
+  if (!data.city.trim()) errors.city = 'Bitte geben Sie die Stadt ein.';
+  if (!data.country.trim()) errors.country = 'Bitte wählen Sie ein Land aus.';
 
   return errors;
 }
